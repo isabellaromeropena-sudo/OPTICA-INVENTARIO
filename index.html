@@ -40,6 +40,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
 .mini.red{color:#fff;background:var(--red);border-color:var(--red)}
 .mini.yellow{color:#fff;background:var(--yellow);border-color:var(--yellow)}
 .mini.green{color:#fff;background:var(--green);border-color:var(--green)}
+.mini.blue{color:#fff;background:#3f6fae;border-color:#3f6fae}
 .mini.danger{color:#b83b42}
 .mini.confirmed{color:#1b6b4d;background:#eafbf1;border-color:#bfe9d3}
 .empty{text-align:center;padding:45px;color:#8c8378}.footer{text-align:center;color:#968d81;font-size:13px;margin-top:18px}
@@ -64,7 +65,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
 <body>
 <header>
   <div class="logo">◉</div>
-  <div><h1>Óptica · Inventario</h1><div class="subtitle">Control de monturas, costos, precio de venta automático y ventas</div></div>
+  <div><h1>Óptica · Inventario</h1><div class="subtitle">Control de monturas, costos, precio de venta automático, ventas y traspasos a Jornadas</div></div>
 </header>
 <main>
   <section class="cards">
@@ -110,7 +111,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
     </table>
     <div id="empty" class="empty" style="display:none">No encontramos monturas con esa búsqueda.</div>
   </section>
-  <div class="footer">Los cambios se guardan automáticamente en este navegador · Cada montura física es una fila independiente, así que vender una unidad de una referencia con varias nunca afecta a las demás · Precio de venta = costo + 19% × 3, calculado automáticamente.</div>
+  <div class="footer">Los cambios se guardan automáticamente en Firebase · "A Jornadas" mueve la unidad al inventario de Jornadas · Cada montura física es una fila independiente, así que vender una unidad de una referencia con varias nunca afecta a las demás · Precio de venta = costo + 19% × 3, calculado automáticamente.</div>
 </main>
 
 <div id="modal" class="modal" onclick="if(event.target===this)closeModal()">
@@ -168,6 +169,19 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
   const INVENTORY_COLLECTION = "inventario_optica";
+
+  // Proyecto de Jornadas Empresariales (solo se usa para el botón "A Jornadas")
+  const jornadasConfig = {
+    apiKey: "AIzaSyDm_S0RhJtDnKbbRw8r4siWgxfjwMXZCdU",
+    authDomain: "inventario-jornadas.firebaseapp.com",
+    projectId: "inventario-jornadas",
+    storageBucket: "inventario-jornadas.firebasestorage.app",
+    messagingSenderId: "385221684915",
+    appId: "1:385221684915:web:22fa2cf936fd289a39cac6"
+  };
+  const jornadasApp = initializeApp(jornadasConfig, "jornadas");
+  const dbJornadas = getFirestore(jornadasApp);
+  const JORNADAS_COLLECTION = "inventario_jornadas";
 
   const initial = [{"id":1,"ref":"ZR8510","montura":"ZR METAL","costo":25000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":2,"ref":"ZR6545","montura":"NYLON","costo":36000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":3,"ref":"BC68115","montura":"FIORALBA","costo":38000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":4,"ref":"ZR8516","montura":"ZR METAL","costo":25000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":5,"ref":"ZR8516","montura":"ZR METAL","costo":25000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":6,"ref":"ZT8909","montura":"FIORALBA","costo":26000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":7,"ref":"93530","montura":"M.S.93530","costo":34000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":8,"ref":"ZR6218","montura":"ZR METAL","costo":28000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":9,"ref":"ZB1859","montura":"ZB METAL","costo":28000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":10,"ref":"ZR8529","montura":"ZR METAL","costo":34000.0,"group":"FOMENTO","status":"vendido","tipo":"normal"},{"id":11,"ref":"ZR8529","montura":"ZR METAL","costo":34000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":12,"ref":"ZR8554","montura":"ZR","costo":30000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":13,"ref":"X8201","montura":"FIORALBA","costo":37000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":14,"ref":"ZR6533","montura":"ZR","costo":35000.0,"group":"FOMENTO","status":"vendido","tipo":"normal"},{"id":15,"ref":"X8206","montura":"FIORALBA","costo":37000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":16,"ref":"ZR8522","montura":"ZR METAL","costo":25000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":17,"ref":"95314","montura":"S.M.95314","costo":30000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":18,"ref":"93393","montura":"M.S.93393","costo":30000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":19,"ref":"91333","montura":"S.M.91333","costo":30000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":20,"ref":"91333","montura":"S.M.91333","costo":30000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":21,"ref":"ZR80084","montura":"ZR","costo":30000.0,"group":"FOMENTO","status":"vendido","tipo":"normal"},{"id":22,"ref":"ZR6515","montura":"ZR","costo":30000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":23,"ref":"91392","montura":"S.M.91392","costo":30000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":24,"ref":"95673","montura":"S.M.95673","costo":30000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":25,"ref":"95673","montura":"S.M.95673","costo":30000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":26,"ref":"ZR80087","montura":"ZR","costo":35000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":27,"ref":"ZR80087","montura":"ZR","costo":35000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":28,"ref":"ZR8595","montura":"ZR","costo":36000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":29,"ref":"ZR8601","montura":"ZR","costo":36000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":30,"ref":"ZR8601","montura":"ZR","costo":36000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":31,"ref":"ZR68079","montura":"ZR","costo":31000.0,"group":"FOMENTO","status":"vendido","tipo":"normal"},{"id":32,"ref":"MY5209","montura":"MY","costo":18000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":33,"ref":"ZR8563","montura":"ZR METAL","costo":35000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":34,"ref":"ZR8563","montura":"ZR METAL","costo":35000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":35,"ref":"ZR6548","montura":"ZR","costo":36000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":36,"ref":"ZR6512","montura":"ZR","costo":35000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":37,"ref":"ZR6512","montura":"ZR","costo":35000.0,"group":"FOMENTO","status":"disponible","tipo":null},{"id":38,"ref":"9228","montura":"S.M.9228","costo":19000.0,"group":"FOMENTO","status":"vendido","tipo":"normal"},{"id":39,"ref":"ETG9613","montura":"Ethereal Eye","costo":42000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":40,"ref":"IMP029","montura":"IMPERIO","costo":32000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":41,"ref":"IMP029","montura":"IMPERIO","costo":32000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":42,"ref":"IMP025","montura":"IMPERIO","costo":35000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":43,"ref":"IMP025","montura":"IMPERIO","costo":35000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":44,"ref":"IMP025","montura":"IMPERIO","costo":35000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":45,"ref":"95716","montura":"LOVELIGHT","costo":30000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":46,"ref":"M005","montura":"MIU MIU","costo":50000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":47,"ref":"AZ4568","montura":"LE COMMERCE","costo":34000.0,"group":"MONTUGLASS","status":"vendido","tipo":"normal"},{"id":48,"ref":"SVN046","montura":"SEVEN'S MEN","costo":35000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":49,"ref":"81571","montura":"M. DAMA","costo":34000.0,"group":"MONTUGLASS","status":"vendido","tipo":"normal"},{"id":50,"ref":"81571","montura":"LE COMMERCE","costo":35000.0,"group":"MONTUGLASS","status":"vendido","tipo":"normal"},{"id":51,"ref":"XB2180","montura":"SIDERAL","costo":42000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":52,"ref":"FEV1421","montura":"FE VISION","costo":35000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":53,"ref":"SD1027","montura":"SIDERAL","costo":42000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":54,"ref":"AZ4563","montura":"GURA.BI","costo":35000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":55,"ref":"SW11","montura":"SEVEN'S WOMEN","costo":35000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":56,"ref":"SW11","montura":"SEVEN'S WOMEN","costo":35000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":57,"ref":"2242","montura":"SEA","costo":34000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":58,"ref":"TR3082","montura":"ARTISANAT MONTURES","costo":35000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":59,"ref":"ETG9612","montura":"Ethereal Eye","costo":42000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":60,"ref":"FEV1424","montura":"FE VISION","costo":35000.0,"group":"MONTUGLASS","status":"vendido","tipo":"normal"},{"id":61,"ref":"S8096","montura":"SEA","costo":35000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":62,"ref":"AZ4568","montura":"LE COMMERCE","costo":34000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":63,"ref":"MOD7108","montura":"MODA VISION","costo":35000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":64,"ref":"MB7133","montura":"XANDER","costo":42000.0,"group":"MONTUGLASS","status":"vendido","tipo":"normal"},{"id":65,"ref":"82267","montura":"FANDIA EYEWEAR","costo":33000.0,"group":"MONTUGLASS","status":"vendido","tipo":"normal"},{"id":66,"ref":"SVN040","montura":"SEVEN'S MEN","costo":30000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":67,"ref":"VIS2408","montura":"VISTARA VISION","costo":35000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":68,"ref":"97760","montura":"LE COMMERCE","costo":35000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":69,"ref":"DLN10172","montura":"DLION","costo":42000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":70,"ref":"TR27008","montura":"SEA","costo":35000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":71,"ref":"82181","montura":"BOTTICELLI","costo":35000.0,"group":"MONTUGLASS","status":"disponible","tipo":null},{"id":72,"ref":"SK1012","montura":"SWAROVSKI","costo":65000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":73,"ref":"HER0151","montura":"CAROLINA HERRERA","costo":65000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":74,"ref":"HER0152","montura":"CAROLINA HERRERA","costo":65000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":75,"ref":"CT0486O","montura":"CARTIER","costo":65000.0,"group":"VISION DIGITAL","status":"vendido","tipo":"normal"},{"id":76,"ref":"MU66Z","montura":"MIU MIU","costo":65000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":77,"ref":"TH1286","montura":"TOMMY HILFIGER","costo":55000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":78,"ref":"TH1286","montura":"TOMMY HILFIGER","costo":55000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":79,"ref":"K502-07","montura":"UNDER ARMOUR","costo":55000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":80,"ref":"OX8156-1155","montura":"OAKLEY","costo":55000.0,"group":"VISION DIGITAL","status":"vendido","tipo":"normal"},{"id":81,"ref":"OX8096-0354","montura":"OAKLEY","costo":55000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":82,"ref":"CK25513","montura":"CALVIN KLEIN","costo":55000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":83,"ref":"XCL-12NV","montura":"DXIX","costo":9000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":84,"ref":"XCL-02CRV","montura":"DXIX","costo":8000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":85,"ref":"XCL-100NV","montura":"DXIX","costo":10000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":86,"ref":"DX-02","montura":"DXIX","costo":85000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":87,"ref":"7065","montura":"TOUS","costo":65000.0,"group":"VISION DIGITAL","status":"vendido","tipo":"normal"},{"id":88,"ref":"DB-21101","montura":"DUBAI","costo":30000.0,"group":"VISION DIGITAL","status":"vendido","tipo":"normal"},{"id":89,"ref":"LE6526","montura":"LENS HOUSE","costo":80000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":90,"ref":"D3329","montura":"LENS HOUSE","costo":80000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":91,"ref":"LE6488","montura":"LENS HOUSE","costo":80000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":92,"ref":"G8155","montura":"LENS HOUSE","costo":80000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":93,"ref":"LE2041","montura":"LENS HOUSE","costo":80000.0,"group":"VISION DIGITAL","status":"vendido","tipo":"normal"},{"id":94,"ref":"LE2041","montura":"LENS HOUSE","costo":80000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":95,"ref":"LE6522","montura":"LENS HOUSE","costo":80000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":96,"ref":"LE6488","montura":"LENS HOUSE","costo":80000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":97,"ref":"9784","montura":"LENS HOUSE","costo":80000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":98,"ref":"OLD4341A","montura":"LENS HOUSE","costo":80000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":99,"ref":"LE2047","montura":"LENS HOUSE","costo":80000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":100,"ref":"LH169002","montura":"LENS HOUSE","costo":26000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":101,"ref":"SK111004","montura":"SILICON KIDS","costo":10000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":102,"ref":"SK111005","montura":"SILICON KIDS","costo":10000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":103,"ref":"AX23608","montura":"AEROX","costo":15000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":104,"ref":"AX23601","montura":"AEROX","costo":15000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":105,"ref":"82251","montura":"DYD","costo":28000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":106,"ref":"93397","montura":"DYD","costo":28000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":107,"ref":"FIL-22076","montura":"ALFIL","costo":38000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":108,"ref":"FIL-22076","montura":"ALFIL","costo":38000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":109,"ref":"FIL-22073","montura":"ALFIL","costo":38000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":110,"ref":"TH-23009","montura":"TH","costo":17000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":111,"ref":"TH-23009","montura":"TH","costo":17000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":112,"ref":"TH-23010","montura":"TH","costo":17000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":113,"ref":"PK8803","montura":"PRISS KIDS","costo":24000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":114,"ref":"JK134005","montura":"JUMP KISS","costo":27000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":115,"ref":"WA-1406","montura":"WAIT KIDS","costo":26000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":116,"ref":"TK-23203","montura":"TERRY KIDS","costo":17000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":117,"ref":"TK-23207","montura":"TERRY KIDS","costo":17000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":118,"ref":"1022","montura":"ITHACA","costo":18000.0,"group":"VISION DIGITAL","status":"vendido","tipo":"normal"},{"id":119,"ref":"HS100002","montura":"HOST","costo":23000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":120,"ref":"WL23304","montura":"WILL FLEX","costo":20000.0,"group":"VISION DIGITAL","status":"vendido","tipo":"normal"},{"id":121,"ref":"VT129004","montura":"VERT","costo":28000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null},{"id":122,"ref":"DM002","montura":"DIAMOND","costo":20000.0,"group":"VISION DIGITAL","status":"disponible","tipo":null}];
   const STORAGE = "opticaInventarioV4";
@@ -303,7 +317,8 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
           : `<button class="mini green" onclick="toggleConfirm(${x._i})">✓ Confirmar</button>`;
         actionBtns = `${confirmBtn}
                       <button class="mini red" onclick="sellItem(${x._i},'normal')">Vender</button>
-                      <button class="mini yellow" onclick="sellItem(${x._i},'costo')">A costo</button>`;
+                      <button class="mini yellow" onclick="sellItem(${x._i},'costo')">A costo</button>
+                      <button class="mini blue" onclick="traspasarAJornadas(${x._i})">↗ A Jornadas</button>`;
       } else {
         actionBtns = `<button class="mini green" onclick="restoreItem(${x._i})">Reactivar</button>`;
       }
@@ -472,6 +487,36 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
     }
   }
 
+  // Traspasa una unidad disponible de Óptica al inventario de Jornadas.
+  async function traspasarAJornadas(i){
+    const x=items[i];
+    if(x.status!=="disponible"){toast("Solo se pueden traspasar unidades disponibles");return}
+    if(!confirm(`¿Traspasar esta unidad (${x.ref} - ${x.montura}) al inventario de Jornadas?`))return;
+
+    try{
+      const jRef = collection(dbJornadas, JORNADAS_COLLECTION);
+      const snap = await getDocs(jRef);
+      const maxId = snap.docs.reduce((m,d)=>Math.max(m, Number(d.data().id)||0), 0);
+      const newId = maxId + 1;
+
+      const proveedoresJornadas = ["FOMENTO","MONTUGLASS","VISION DIGITAL"];
+      const nuevoItem = {
+        id:newId, ref:x.ref, montura:x.montura, costo:x.costo,
+        venta:x.venta ?? null,
+        group: proveedoresJornadas.includes(x.group) ? x.group : "OTRO",
+        status:"disponible", tipo:null, confirmado:false
+      };
+
+      await setDoc(doc(jRef, String(newId)), nuevoItem);
+      await deleteItemFromFirebase(x);
+
+      toast("Unidad traspasada a Jornadas");
+    }catch(e){
+      console.error(e);
+      toast("No se pudo traspasar la unidad");
+    }
+  }
+
   function exportBackup(){
     const blob=new Blob([JSON.stringify(items,null,2)],{type:"application/json"});
     const a=document.createElement("a");
@@ -546,7 +591,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
   // Los onclick existentes del HTML siguen funcionando.
   Object.assign(window,{
     render,openModal,closeModal,saveItem,editItem,deleteItem,
-    sellItem,restoreItem,toggleConfirm,exportBackup,importBackup,
+    sellItem,restoreItem,toggleConfirm,traspasarAJornadas,exportBackup,importBackup,
     updateVentaPreview,onVentaEdit,resetVentaAuto,
     openSalesModal,closeSalesModal
   });
