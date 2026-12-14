@@ -77,7 +77,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
   </section>
 
   <section class="toolbar">
-    <div class="search"><span>🔎</span><input id="search" placeholder="Buscar por referencia o montura..." oninput="render()"></div>
+    <div class="search"><span>🔎</span><input id="search" placeholder="Buscar por referencia, montura o color..." oninput="render()"></div>
     <select id="filter" onchange="render()">
       <option value="todos">Todos los estados</option>
       <option value="disponible">Disponible</option>
@@ -106,7 +106,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
 
   <section class="tablewrap">
     <table>
-      <thead><tr><th>Referencia</th><th>Montura</th><th>Proveedor</th><th>Costo</th><th>Precio venta</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <thead><tr><th>Referencia</th><th>Montura</th><th>Color</th><th>Proveedor</th><th>Costo</th><th>Precio venta</th><th>Estado</th><th>Acciones</th></tr></thead>
       <tbody id="tbody"></tbody>
     </table>
     <div id="empty" class="empty" style="display:none">No encontramos monturas con esa búsqueda.</div>
@@ -120,13 +120,14 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
   <div class="grid">
    <div class="field"><label>Referencia</label><input id="fRef"></div>
    <div class="field"><label>Montura</label><input id="fMontura"></div>
-   <div class="field" id="fCantidadWrap"><label>Cantidad de unidades</label><input id="fCantidad" type="number" min="1" value="1"></div>
+   <div class="field"><label>Color</label><input id="fColor" placeholder="Ej: negro, carey, dorado..."></div>
+   <div class="field" id="fCantidadWrap"><label id="fCantidadLabel">Cantidad de unidades</label><input id="fCantidad" type="number" min="0" value="1"></div>
    <div class="field"><label>Costo unitario</label><input id="fCosto" type="number" min="0" oninput="updateVentaPreview()"></div>
    <div class="field"><label>Precio de venta <span id="fVentaTag" style="color:#9b9183;font-weight:400">(automático)</span></label><input id="fVenta" type="number" min="0" oninput="onVentaEdit()"></div>
    <div class="field"><label>Proveedor</label><select id="fGroup"><option>FOMENTO</option><option>MONTUGLASS</option><option>VISION DIGITAL</option><option>JORNADAS</option></select></div>
    <div class="field full" id="fResetWrap" style="display:none"><button type="button" class="mini" onclick="resetVentaAuto()">↺ Volver al precio automático</button></div>
   </div>
-  <div class="hint">El precio de venta se calcula solo como costo + 19% de costo, multiplicado por 3, pero puedes escribir el valor que quieras (por ejemplo si a esa montura le subes un poco más). Si agregas cantidad mayor a 1, se crea una fila (unidad) independiente por cada montura física, para que vender una no afecte a las otras.</div>
+  <div class="hint">El precio de venta se calcula solo como costo + 19% de costo, multiplicado por 3, pero puedes escribir el valor que quieras (por ejemplo si a esa montura le subes un poco más). Si agregas cantidad mayor a 1, se crea una fila (unidad) independiente por cada montura física, para que vender una no afecte a las otras. Al editar, en "Agregar unidades iguales" puedes poner cuántas monturas más hay de esta misma referencia y se crean como copias disponibles.</div>
   <div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Cancelar</button><button class="btn primary" onclick="saveItem()">Guardar montura</button></div>
  </div>
 </div>
@@ -140,7 +141,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
   </div>
   <div class="sales-card" style="margin-bottom:18px"><small>Valor total vendido</small><strong id="rpTotal" style="font-size:26px;color:#8d6823">$0</strong></div>
   <table class="sales-table">
-    <thead><tr><th>Referencia</th><th>Montura</th><th>Proveedor</th><th>Tipo</th><th>Valor</th></tr></thead>
+    <thead><tr><th>Referencia</th><th>Montura</th><th>Color</th><th>Proveedor</th><th>Tipo</th><th>Valor</th></tr></thead>
     <tbody id="rpBody"></tbody>
   </table>
   <div id="rpEmpty" class="empty" style="display:none">Todavía no hay ventas registradas.</div>
@@ -295,7 +296,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
     const seen={};
 
     const filtered=items.map((x,i)=>({...x,_i:i})).filter(x =>
-      (!q || String(x.ref).toLowerCase().includes(q) || String(x.montura).toLowerCase().includes(q)) &&
+      (!q || String(x.ref).toLowerCase().includes(q) || String(x.montura).toLowerCase().includes(q) || String(x.color||"").toLowerCase().includes(q)) &&
       matchesFilter(x, f) && (g==="todos" || x.group===g)
     );
 
@@ -325,6 +326,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
       tr.innerHTML=`
         <td class="ref">${esc(x.ref)}</td>
         <td>${esc(x.montura)}${unitLabel}</td>
+        <td>${x.color ? esc(x.color) : '<span class="unit-tag">—</span>'}</td>
         <td>${esc(x.group)}</td>
         <td class="money">${money(x.costo)}</td>
         <td class="money">${money(venta)}</td>
@@ -379,11 +381,12 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
     editIndex=i;
     document.getElementById("modal").classList.add("open");
     document.getElementById("modalTitle").textContent=i===null?"Agregar montura":"Editar montura";
-    document.getElementById("fCantidadWrap").style.display = i===null ? "" : "none";
-    const x=i===null?{ref:"",montura:"",costo:"",group:"FOMENTO",venta:null}:items[i];
+    document.getElementById("fCantidadLabel").textContent = i===null ? "Cantidad de unidades" : "Agregar unidades iguales (además de esta)";
+    const x=i===null?{ref:"",montura:"",color:"",costo:"",group:"FOMENTO",venta:null}:items[i];
     fRef.value=x.ref;
     fMontura.value=x.montura;
-    fCantidad.value=1;
+    fColor.value=x.color||"";
+    fCantidad.value=i===null?1:0;
     fCosto.value=x.costo??"";
     fGroup.value=x.group||"FOMENTO";
 
@@ -403,7 +406,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
   function closeModal(){document.getElementById("modal").classList.remove("open");}
 
   async function saveItem(){
-    const ref=fRef.value.trim(), montura=fMontura.value.trim();
+    const ref=fRef.value.trim(), montura=fMontura.value.trim(), color=fColor.value.trim();
     const costo=Number(fCosto.value)||0;
     const group=fGroup.value;
     const venta = ventaManual ? (fVenta.value===""?null:Number(fVenta.value)) : null;
@@ -417,7 +420,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
 
         for(let n=0;n<cantidad;n++){
           const item={
-            id:maxId+n+1, ref, montura, costo, venta, group,
+            id:maxId+n+1, ref, montura, color, costo, venta, group,
             status:"disponible", tipo:null, confirmado:false
           };
           batch.set(doc(db,INVENTORY_COLLECTION,String(item.id)),item);
@@ -427,8 +430,19 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
         toast(cantidad>1 ? `${cantidad} unidades agregadas` : "Montura agregada correctamente");
       }else{
         const prev=items[editIndex];
-        await saveItemToFirebase({...prev,ref,montura,costo,group,venta});
-        toast("Montura actualizada");
+        const extra=Math.max(0,Math.floor(Number(fCantidad.value)||0));
+        const batch=writeBatch(db);
+        batch.set(doc(db,INVENTORY_COLLECTION,String(prev.id)),{...prev,ref,montura,color,costo,group,venta});
+        const maxId=items.reduce((m,x)=>Math.max(m,Number(x.id)||0),0);
+        for(let n=0;n<extra;n++){
+          const item={
+            id:maxId+n+1, ref, montura, color, costo, venta, group,
+            status:"disponible", tipo:null, confirmado:false
+          };
+          batch.set(doc(db,INVENTORY_COLLECTION,String(item.id)),item);
+        }
+        await batch.commit();
+        toast(extra>0 ? `Montura actualizada y ${extra} unidad${extra>1?"es":""} agregada${extra>1?"s":""}` : "Montura actualizada");
       }
       closeModal();
     }catch(e){
@@ -501,7 +515,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
 
       const proveedoresJornadas = ["FOMENTO","MONTUGLASS","VISION DIGITAL"];
       const nuevoItem = {
-        id:newId, ref:x.ref, montura:x.montura, costo:x.costo,
+        id:newId, ref:x.ref, montura:x.montura, color:x.color||"", costo:x.costo,
         venta:x.venta ?? null,
         group: proveedoresJornadas.includes(x.group) ? x.group : "OTRO",
         status:"disponible", tipo:null, confirmado:false
@@ -576,6 +590,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
       tr.innerHTML=`
         <td class="ref">${esc(x.ref)}</td>
         <td>${esc(x.montura)}</td>
+        <td>${esc(x.color||"—")}</td>
         <td>${esc(x.group)}</td>
         <td>${x.tipo==="costo"?"A costo":"Normal"}</td>
         <td class="money">${money(valorDe(x))}</td>`;
