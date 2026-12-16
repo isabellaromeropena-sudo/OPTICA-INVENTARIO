@@ -37,7 +37,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
 .tag.vendido-costo{background:#faedc6;color:#8a660a}
 .tag.confirmada{background:#d7f3e3;color:#1b6b4d}
 .pill{display:inline-block;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#f1eee8;color:#6b6358}
-.pill.fem{background:#fbe4ef;color:#a3326b}.pill.mas{background:#e2ecf8;color:#2f5f9a}.pill.uni{background:#ece6f7;color:#5b3f8f}
+.pill.fem{background:#fbe4ef;color:#a3326b}.pill.mas{background:#e2ecf8;color:#2f5f9a}.pill.uni{background:#ece6f7;color:#5b3f8f}.pill.nino{background:#dff4f7;color:#1f7383}.pill.nina{background:#fde8e1;color:#b2502f}
 .actions{display:flex;gap:5px;flex-wrap:wrap;min-width:230px}.mini{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-weight:700;cursor:pointer;font-size:12.5px;white-space:nowrap}
 .mini.red{color:#fff;background:var(--red);border-color:var(--red)}
 .mini.yellow{color:#fff;background:var(--yellow);border-color:var(--yellow)}
@@ -94,7 +94,7 @@ body.modal-open{overflow:hidden}
       <option value="todos">Todos los proveedores</option><option>FOMENTO</option><option>MONTUGLASS</option><option>VISION DIGITAL</option><option>JORNADAS</option>
     </select>
     <select id="fltGenero" onchange="render()">
-      <option value="todos">Todos los géneros</option><option>Femenina</option><option>Masculina</option><option>Unisex</option><option value="__sin">Sin género</option>
+      <option value="todos">Todos los géneros</option><option>Femenina</option><option>Masculina</option><option>Unisex</option><option>Niño</option><option>Niña</option><option value="__sin">Sin género</option>
     </select>
     <select id="fltMaterial" onchange="render()">
       <option value="todos">Todos los materiales</option><option>Acetato</option><option>TR90</option><option>Metálica</option><option value="__sin">Sin material</option>
@@ -131,7 +131,7 @@ body.modal-open{overflow:hidden}
    <div class="field"><label>Referencia</label><input id="fRef"></div>
    <div class="field"><label>Montura</label><input id="fMontura"></div>
    <div class="field"><label>Color</label><input id="fColor" placeholder="Ej: negro, carey, dorado..." oninput="sugerirDesdeColor()"></div>
-   <div class="field"><label>Género</label><select id="fGenero"><option value="">— Sin definir —</option><option>Femenina</option><option>Masculina</option><option>Unisex</option></select></div>
+   <div class="field"><label>Género</label><select id="fGenero"><option value="">— Sin definir —</option><option>Femenina</option><option>Masculina</option><option>Unisex</option><option>Niño</option><option>Niña</option></select></div>
    <div class="field"><label>Material</label><input id="fMaterial" list="materialesList" placeholder="Acetato, TR90, Metálica..."><datalist id="materialesList"><option value="Acetato"><option value="TR90"><option value="Metálica"></datalist></div>
    <div class="field" id="fCantidadWrap"><label id="fCantidadLabel">Cantidad de unidades</label><input id="fCantidad" type="number" min="0" value="1"></div>
    <div class="field"><label>Costo unitario</label><input id="fCosto" type="number" min="0" oninput="updateVentaPreview()"></div>
@@ -217,7 +217,7 @@ body.modal-open{overflow:hidden}
 
   function generoPill(gen){
     if(!gen) return '<span class="unit-tag">—</span>';
-    const cls = gen==="Femenina" ? "fem" : gen==="Masculina" ? "mas" : "uni";
+    const cls = {Femenina:"fem",Masculina:"mas",Unisex:"uni","Niño":"nino","Niña":"nina"}[gen] || "uni";
     return `<span class="pill ${cls}">${esc(gen)}</span>`;
   }
 
