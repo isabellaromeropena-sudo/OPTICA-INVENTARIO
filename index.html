@@ -27,7 +27,7 @@ select,.btn{height:56px;border-radius:15px;border:1px solid var(--line);padding:
 .btn{font-weight:700;cursor:pointer}.primary{background:var(--gold);border-color:var(--gold);color:#fff}.secondary{background:#f1eee8}
 .legend{display:flex;gap:22px;color:#7f776d;font-size:14px;margin:10px 0 20px;flex-wrap:wrap}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px}.red{background:#efadb0}.yellow{background:#f0cd6f}.green{background:#dff0e8;border:1px solid #b9dfcc}
 .tablewrap{background:#fff;border:1px solid var(--line);border-radius:25px;overflow:auto;box-shadow:var(--shadow)}
-table{width:100%;border-collapse:collapse;min-width:1150px}th{text-align:left;padding:17px 18px;color:#766f65;font-size:12px;text-transform:uppercase;letter-spacing:.7px;background:#fbfaf7;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;min-width:1400px}th{text-align:left;padding:17px 18px;color:#766f65;font-size:12px;text-transform:uppercase;letter-spacing:.7px;background:#fbfaf7;border-bottom:1px solid var(--line)}
 td{padding:16px 18px;border-bottom:1px solid #eee8de;font-size:14px;vertical-align:middle}tbody tr:last-child td{border-bottom:0}
 tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody tr.row-confirmed{background:#eafbf1}tbody tr:hover{filter:brightness(.985)}
 .ref{font-weight:800;color:#8d6823}.unit-tag{color:#a89c86;font-size:12px}.money{font-variant-numeric:tabular-nums}
@@ -36,6 +36,8 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
 .tag.vendido-normal{background:#fbdfe0;color:#a4272c}
 .tag.vendido-costo{background:#faedc6;color:#8a660a}
 .tag.confirmada{background:#d7f3e3;color:#1b6b4d}
+.pill{display:inline-block;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#f1eee8;color:#6b6358}
+.pill.fem{background:#fbe4ef;color:#a3326b}.pill.mas{background:#e2ecf8;color:#2f5f9a}.pill.uni{background:#ece6f7;color:#5b3f8f}
 .actions{display:flex;gap:6px;flex-wrap:wrap}.mini{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-weight:700;cursor:pointer;font-size:12.5px;white-space:nowrap}
 .mini.red{color:#fff;background:var(--red);border-color:var(--red)}
 .mini.yellow{color:#fff;background:var(--yellow);border-color:var(--yellow)}
@@ -77,7 +79,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
   </section>
 
   <section class="toolbar">
-    <div class="search"><span>🔎</span><input id="search" placeholder="Buscar por referencia, montura o color..." oninput="render()"></div>
+    <div class="search"><span>🔎</span><input id="search" placeholder="Buscar por referencia, montura, color o material..." oninput="render()"></div>
     <select id="filter" onchange="render()">
       <option value="todos">Todos los estados</option>
       <option value="disponible">Disponible</option>
@@ -88,6 +90,12 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
     </select>
     <select id="group" onchange="render()">
       <option value="todos">Todos los proveedores</option><option>FOMENTO</option><option>MONTUGLASS</option><option>VISION DIGITAL</option><option>JORNADAS</option>
+    </select>
+    <select id="fltGenero" onchange="render()">
+      <option value="todos">Todos los géneros</option><option>Femenina</option><option>Masculina</option><option>Unisex</option><option value="__sin">Sin género</option>
+    </select>
+    <select id="fltMaterial" onchange="render()">
+      <option value="todos">Todos los materiales</option><option>Acetato</option><option>TR90</option><option>Metálica</option><option value="__sin">Sin material</option>
     </select>
     <button class="btn primary" onclick="openModal()">＋ Agregar montura</button>
     <button class="btn secondary" onclick="openSalesModal()">📊 Ver ventas</button>
@@ -106,7 +114,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
 
   <section class="tablewrap">
     <table>
-      <thead><tr><th>Referencia</th><th>Montura</th><th>Color</th><th>Proveedor</th><th>Costo</th><th>Precio venta</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <thead><tr><th>Referencia</th><th>Montura</th><th>Color</th><th>Género</th><th>Material</th><th>Proveedor</th><th>Costo</th><th>Precio venta</th><th>Estado</th><th>Acciones</th></tr></thead>
       <tbody id="tbody"></tbody>
     </table>
     <div id="empty" class="empty" style="display:none">No encontramos monturas con esa búsqueda.</div>
@@ -120,7 +128,9 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
   <div class="grid">
    <div class="field"><label>Referencia</label><input id="fRef"></div>
    <div class="field"><label>Montura</label><input id="fMontura"></div>
-   <div class="field"><label>Color</label><input id="fColor" placeholder="Ej: negro, carey, dorado..."></div>
+   <div class="field"><label>Color</label><input id="fColor" placeholder="Ej: negro, carey, dorado..." oninput="sugerirDesdeColor()"></div>
+   <div class="field"><label>Género</label><select id="fGenero"><option value="">— Sin definir —</option><option>Femenina</option><option>Masculina</option><option>Unisex</option></select></div>
+   <div class="field"><label>Material</label><input id="fMaterial" list="materialesList" placeholder="Acetato, TR90, Metálica..."><datalist id="materialesList"><option value="Acetato"><option value="TR90"><option value="Metálica"></datalist></div>
    <div class="field" id="fCantidadWrap"><label id="fCantidadLabel">Cantidad de unidades</label><input id="fCantidad" type="number" min="0" value="1"></div>
    <div class="field"><label>Costo unitario</label><input id="fCosto" type="number" min="0" oninput="updateVentaPreview()"></div>
    <div class="field"><label>Precio de venta <span id="fVentaTag" style="color:#9b9183;font-weight:400">(automático)</span></label><input id="fVenta" type="number" min="0" oninput="onVentaEdit()"></div>
@@ -141,7 +151,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
   </div>
   <div class="sales-card" style="margin-bottom:18px"><small>Valor total vendido</small><strong id="rpTotal" style="font-size:26px;color:#8d6823">$0</strong></div>
   <table class="sales-table">
-    <thead><tr><th>Referencia</th><th>Montura</th><th>Color</th><th>Proveedor</th><th>Tipo</th><th>Valor</th></tr></thead>
+    <thead><tr><th>Referencia</th><th>Montura</th><th>Color</th><th>Género</th><th>Material</th><th>Proveedor</th><th>Tipo</th><th>Valor</th></tr></thead>
     <tbody id="rpBody"></tbody>
   </table>
   <div id="rpEmpty" class="empty" style="display:none">Todavía no hay ventas registradas.</div>
@@ -201,6 +211,49 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 
+  const esMetalica = c => /met[aá]lic/i.test(String(c||""));
+
+  function generoPill(gen){
+    if(!gen) return '<span class="unit-tag">—</span>';
+    const cls = gen==="Femenina" ? "fem" : gen==="Masculina" ? "mas" : "uni";
+    return `<span class="pill ${cls}">${esc(gen)}</span>`;
+  }
+
+  // Si escribes un color con "metálico/a" y el material está vacío, lo sugiere como Metálica.
+  function sugerirDesdeColor(){
+    const c=document.getElementById("fColor").value;
+    const m=document.getElementById("fMaterial");
+    if(esMetalica(c) && !m.value.trim()) m.value="Metálica";
+  }
+
+  // Asignación automática (una sola vez por unidad):
+  // - Monturas con color registrado -> Género "Femenina"
+  // - Color que dice "metálico/metálica" -> Material "Metálica"
+  // Solo toca unidades que nunca han tenido ese dato, así que si luego lo cambias a mano, se respeta.
+  let migrando=false;
+  async function migrarGeneroMaterial(lista){
+    if(migrando || !firebaseReady) return;
+    const cambios=[];
+    lista.forEach(x=>{
+      const color=String(x.color||"").trim();
+      const upd={};
+      if(color && x.genero===undefined) upd.genero="Femenina";
+      if(x.material===undefined && esMetalica(color)) upd.material="Metálica";
+      if(Object.keys(upd).length) cambios.push({...x,...upd});
+    });
+    if(!cambios.length) return;
+    migrando=true;
+    try{
+      for(let i=0;i<cambios.length;i+=400){
+        const batch=writeBatch(db);
+        cambios.slice(i,i+400).forEach(it=>batch.set(doc(db,INVENTORY_COLLECTION,String(it.id)),it));
+        await batch.commit();
+      }
+      toast(`Género/material asignado a ${cambios.length} unidades`);
+    }catch(e){ console.error(e); }
+    finally{ migrando=false; }
+  }
+
   function setItems(data){
     items = Array.isArray(data) ? data : [];
     render();
@@ -248,6 +301,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
         data.sort((a,b) => Number(a.id || 0) - Number(b.id || 0));
         setItems(data);
         try{ localStorage.setItem(STORAGE, JSON.stringify(items)); }catch(e){}
+        migrarGeneroMaterial(items);
       },
       error => {
         console.error("Firestore:", error);
@@ -290,13 +344,17 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
     const q=searchEl.value.toLowerCase().trim();
     const f=filterEl.value;
     const g=groupEl.value;
+    const fg=document.getElementById("fltGenero").value;
+    const fm=document.getElementById("fltMaterial").value;
 
     const counts={};
     items.forEach(x=>{ const k=x.ref+"||"+x.montura; counts[k]=(counts[k]||0)+1; });
     const seen={};
 
     const filtered=items.map((x,i)=>({...x,_i:i})).filter(x =>
-      (!q || String(x.ref).toLowerCase().includes(q) || String(x.montura).toLowerCase().includes(q) || String(x.color||"").toLowerCase().includes(q)) &&
+      (!q || String(x.ref).toLowerCase().includes(q) || String(x.montura).toLowerCase().includes(q) || String(x.color||"").toLowerCase().includes(q) || String(x.material||"").toLowerCase().includes(q) || String(x.genero||"").toLowerCase().includes(q)) &&
+      (fg==="todos" || (fg==="__sin" ? !x.genero : x.genero===fg)) &&
+      (fm==="todos" || (fm==="__sin" ? !x.material : String(x.material||"").toLowerCase()===fm.toLowerCase())) &&
       matchesFilter(x, f) && (g==="todos" || x.group===g)
     );
 
@@ -327,6 +385,8 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
         <td class="ref">${esc(x.ref)}</td>
         <td>${esc(x.montura)}${unitLabel}</td>
         <td>${x.color ? esc(x.color) : '<span class="unit-tag">—</span>'}</td>
+        <td>${generoPill(x.genero)}</td>
+        <td>${x.material ? `<span class="pill">${esc(x.material)}</span>` : '<span class="unit-tag">—</span>'}</td>
         <td>${esc(x.group)}</td>
         <td class="money">${money(x.costo)}</td>
         <td class="money">${money(venta)}</td>
@@ -382,10 +442,12 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
     document.getElementById("modal").classList.add("open");
     document.getElementById("modalTitle").textContent=i===null?"Agregar montura":"Editar montura";
     document.getElementById("fCantidadLabel").textContent = i===null ? "Cantidad de unidades" : "Agregar unidades iguales (además de esta)";
-    const x=i===null?{ref:"",montura:"",color:"",costo:"",group:"FOMENTO",venta:null}:items[i];
+    const x=i===null?{ref:"",montura:"",color:"",genero:"",material:"",costo:"",group:"FOMENTO",venta:null}:items[i];
     fRef.value=x.ref;
     fMontura.value=x.montura;
     fColor.value=x.color||"";
+    fGenero.value=x.genero||"";
+    fMaterial.value=x.material||"";
     fCantidad.value=i===null?1:0;
     fCosto.value=x.costo??"";
     fGroup.value=x.group||"FOMENTO";
@@ -407,6 +469,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
 
   async function saveItem(){
     const ref=fRef.value.trim(), montura=fMontura.value.trim(), color=fColor.value.trim();
+    const genero=fGenero.value, material=fMaterial.value.trim();
     const costo=Number(fCosto.value)||0;
     const group=fGroup.value;
     const venta = ventaManual ? (fVenta.value===""?null:Number(fVenta.value)) : null;
@@ -420,7 +483,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
 
         for(let n=0;n<cantidad;n++){
           const item={
-            id:maxId+n+1, ref, montura, color, costo, venta, group,
+            id:maxId+n+1, ref, montura, color, genero, material, costo, venta, group,
             status:"disponible", tipo:null, confirmado:false
           };
           batch.set(doc(db,INVENTORY_COLLECTION,String(item.id)),item);
@@ -432,11 +495,11 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
         const prev=items[editIndex];
         const extra=Math.max(0,Math.floor(Number(fCantidad.value)||0));
         const batch=writeBatch(db);
-        batch.set(doc(db,INVENTORY_COLLECTION,String(prev.id)),{...prev,ref,montura,color,costo,group,venta});
+        batch.set(doc(db,INVENTORY_COLLECTION,String(prev.id)),{...prev,ref,montura,color,genero,material,costo,group,venta});
         const maxId=items.reduce((m,x)=>Math.max(m,Number(x.id)||0),0);
         for(let n=0;n<extra;n++){
           const item={
-            id:maxId+n+1, ref, montura, color, costo, venta, group,
+            id:maxId+n+1, ref, montura, color, genero, material, costo, venta, group,
             status:"disponible", tipo:null, confirmado:false
           };
           batch.set(doc(db,INVENTORY_COLLECTION,String(item.id)),item);
@@ -515,7 +578,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
 
       const proveedoresJornadas = ["FOMENTO","MONTUGLASS","VISION DIGITAL"];
       const nuevoItem = {
-        id:newId, ref:x.ref, montura:x.montura, color:x.color||"", costo:x.costo,
+        id:newId, ref:x.ref, montura:x.montura, color:x.color||"", genero:x.genero||"", material:x.material||"", costo:x.costo,
         venta:x.venta ?? null,
         group: proveedoresJornadas.includes(x.group) ? x.group : "OTRO",
         status:"disponible", tipo:null, confirmado:false
@@ -591,6 +654,8 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
         <td class="ref">${esc(x.ref)}</td>
         <td>${esc(x.montura)}</td>
         <td>${esc(x.color||"—")}</td>
+        <td>${esc(x.genero||"—")}</td>
+        <td>${esc(x.material||"—")}</td>
         <td>${esc(x.group)}</td>
         <td>${x.tipo==="costo"?"A costo":"Normal"}</td>
         <td class="money">${money(valorDe(x))}</td>`;
@@ -607,7 +672,7 @@ tbody tr.row-red{background:#fff1f1}tbody tr.row-yellow{background:#fffaeb}tbody
   Object.assign(window,{
     render,openModal,closeModal,saveItem,editItem,deleteItem,
     sellItem,restoreItem,toggleConfirm,traspasarAJornadas,exportBackup,importBackup,
-    updateVentaPreview,onVentaEdit,resetVentaAuto,
+    updateVentaPreview,onVentaEdit,resetVentaAuto,sugerirDesdeColor,
     openSalesModal,closeSalesModal
   });
 
